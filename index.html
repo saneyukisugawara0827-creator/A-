@@ -3,36 +3,39 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>PS2 System Secret</title>
+<title>PS2 System Ultimate</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
   body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: radial-gradient(circle at center, #081226 0%, #000005 75%, #000 100%); color: #e0e8ff; font-family: -apple-system, sans-serif; overflow: hidden; transition: background 0.8s; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
-  #ui { position: relative; z-index: 2; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 32px 20px; opacity: 0; transition: opacity 0.8s; }
+  #ui { position: relative; z-index: 2; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 20px; opacity: 0; transition: opacity 0.8s; }
   #ui.on { opacity: 1; }
   .top { display: flex; justify-content: space-between; font-size: 0.82rem; color: #9bb5e8; }
-  .menu { margin: auto 0 auto 4%; display: flex; flex-direction: column; gap: 14px; }
-  .item { font-size: 1.4rem; font-weight: 300; letter-spacing: 0.08em; color: #7c93bd; padding: 6px 12px 6px 22px; position: relative; transition: 0.2s; }
-  .item.act { color: #fff; font-size: 1.65rem; text-shadow: 0 0 12px #66a3ff, 0 0 24px #3377ff; transform: translateX(10px); }
+  .menu { margin: auto 0 auto 4%; display: flex; flex-direction: column; gap: 11px; }
+  .item { font-size: 1.32rem; font-weight: 300; letter-spacing: 0.08em; color: #7c93bd; padding: 5px 12px 5px 22px; position: relative; transition: 0.2s; }
+  .item.act { color: #fff; font-size: 1.55rem; text-shadow: 0 0 12px #66a3ff, 0 0 24px #3377ff; transform: translateX(10px); }
   .item.act::before { content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #fff; }
   #sub { position: fixed; inset: 0; background: rgba(2, 6, 18, 0.93); z-index: 20; display: none; justify-content: center; align-items: center; padding: 20px; text-align: center; }
   #sub.open { display: flex; }
-  .box { border: 1px solid rgba(110,170,255,0.45); background: linear-gradient(180deg, rgba(16,36,78,0.94), rgba(5,12,30,0.98)); padding: 20px 16px; max-width: 360px; width: 100%; border-radius: 8px; }
-  .ptitle { font-size: 1.15rem; color: #a8ccff; margin-bottom: 12px; border-bottom: 1px solid rgba(110,170,255,0.3); padding-bottom: 8px; }
-  .pbody { font-size: 0.88rem; line-height: 1.65; margin-bottom: 14px; white-space: pre-line; }
+  .box { border: 1px solid rgba(110,170,255,0.45); background: linear-gradient(180deg, rgba(16,36,78,0.94), rgba(5,12,30,0.98)); padding: 18px 16px; max-width: 360px; width: 100%; border-radius: 8px; }
+  .ptitle { font-size: 1.15rem; color: #a8ccff; margin-bottom: 10px; border-bottom: 1px solid rgba(110,170,255,0.3); padding-bottom: 8px; }
+  .pbody { font-size: 0.86rem; line-height: 1.6; margin-bottom: 12px; white-space: pre-line; }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
   .card { background: rgba(30,70,150,0.35); border: 1px solid rgba(120,180,255,0.4); border-radius: 6px; padding: 8px 4px; font-size: 0.72rem; }
   .card.sel { border-color: #fff; background: rgba(60,130,255,0.55); box-shadow: 0 0 10px #4da6ff; }
-  .obtn { display: block; width: 100%; background: rgba(25,60,130,0.6); border: 1px solid rgba(110,170,255,0.4); color: #fff; padding: 9px; margin: 6px 0; border-radius: 4px; font-size: 0.88rem; }
+  .obtn { display: block; width: 100%; background: rgba(25,60,130,0.6); border: 1px solid rgba(110,170,255,0.4); color: #fff; padding: 8px; margin: 6px 0; border-radius: 4px; font-size: 0.85rem; text-decoration: none; }
   .guide { display: flex; justify-content: center; gap: 18px; font-size: 0.9rem; color: #b8cefa; }
-  .gbtn { display: flex; align-items: center; gap: 5px; padding: 8px; }
+  .gbtn { display: flex; align-items: center; gap: 5px; padding: 6px 8px; }
   .ic { display: inline-flex; justify-content: center; align-items: center; width: 21px; height: 21px; border-radius: 50%; font-size: 0.72rem; font-weight: bold; }
-  .dpad { display: flex; justify-content: center; gap: 20px; margin-bottom: 6px; }
-  .dbtn { width: 44px; height: 36px; border: 1px solid rgba(110,170,255,0.4); background: rgba(15,35,80,0.5); border-radius: 6px; display: flex; justify-content: center; align-items: center; color: #a8ccff; font-size: 1rem; }
-  #boot, #disc-scr { position: fixed; inset: 0; background: #000; z-index: 50; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.8s; text-align: center; }
+  .dpad { display: flex; justify-content: center; gap: 20px; margin-bottom: 4px; }
+  .dbtn { width: 44px; height: 34px; border: 1px solid rgba(110,170,255,0.4); background: rgba(15,35,80,0.5); border-radius: 6px; display: flex; justify-content: center; align-items: center; color: #a8ccff; font-size: 1rem; }
+  #boot, #disc-scr, #tower-boot { position: fixed; inset: 0; background: #000; z-index: 50; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.8s; text-align: center; }
   #disc-scr { display: none; z-index: 60; }
-  #tgame { background: #020814; border: 1px solid #4da6ff; width: 240px; height: 170px; margin: 0 auto 8px; position: relative; overflow: hidden; }
-  .blk { position: absolute; height: 16px; background: linear-gradient(90deg, #2266dd, #88ccff); }
+  #tower-boot { display: none; z-index: 55; background: radial-gradient(circle, #0e1c36 0%, #000 85%); }
+  .towers { display: flex; align-items: flex-end; gap: 8px; height: 130px; margin-bottom: 18px; }
+  .tw { width: 18px; background: linear-gradient(180deg, rgba(220,240,255,0.9), rgba(80,140,220,0.2)); box-shadow: 0 0 12px rgba(150,200,255,0.6); transition: height 1.2s ease-out; height: 10px; }
+  #tgame { background: #020814; border: 1px solid #4da6ff; width: 240px; height: 160px; margin: 0 auto 8px; position: relative; overflow: hidden; }
+  .blk { position: absolute; height: 15px; background: linear-gradient(90deg, #2266dd, #88ccff); }
   #secret-badge { display: none; color: #ffd700; font-weight: bold; text-shadow: 0 0 10px #ffaa00; }
   @keyframes shake { 0%,100%{transform:translate(0,0)} 25%{transform:translate(-5px,3px)} 50%{transform:translate(5px,-3px)} 75%{transform:translate(-3px,-4px)} }
   .shaking { animation: shake 0.25s; }
@@ -40,6 +43,7 @@
 </head>
 <body>
 <div id="boot"><div style="font-size:1.6rem;font-weight:bold;letter-spacing:0.25em;text-shadow:0 0 20px #3385ff;margin-bottom:14px;">PlayStation®2</div><div style="font-size:1.05rem;letter-spacing:0.18em;color:#8cb8ff;">TAP TO POWER ON</div></div>
+<div id="tower-boot"><div class="towers" id="tw-box"></div><div style="font-size:0.85rem;letter-spacing:0.2em;color:#9cc4ff;">Sony Computer Entertainment</div></div>
 <div id="disc-scr"><div id="disc-logo" style="font-size:1.8rem;font-weight:bold;letter-spacing:0.2em;color:#fff;text-shadow:0 0 25px #4da6ff;">PlayStation®2</div><div id="disc-msg" style="margin-top:14px;font-size:0.9rem;color:#8cb8ff;"></div></div>
 <canvas id="cv"></canvas>
 <div id="ui">
@@ -50,6 +54,7 @@
     <div class="item" data-i="2">バージョン情報</div>
     <div class="item" data-i="3">タワースタック</div>
     <div class="item" data-i="4">ディスク起動</div>
+    <div class="item" data-i="5">マイリンク</div>
   </div>
   <div>
     <div class="dpad"><div class="dbtn" id="up">▲</div><div class="dbtn" id="dn">▼</div></div>
@@ -62,21 +67,24 @@
 </div>
 <div id="sub"><div class="box" id="box"><div class="ptitle" id="pt"></div><div class="pbody" id="pb"></div><div class="gbtn" id="cl" style="justify-content:center;"><span class="ic" style="border:1.5px solid #6bf;color:#6bf;">×</span> 閉じる</div></div></div>
 <script>
-  var ac = null, st = false, idx = 0, ti = 0, tm = null, selCard = 0, secretMode = false, cmdHist = "";
+  var ac = null, st = false, idx = 0, ti = 0, tm = null, bgmTm = null, selCard = 0, secretMode = false, cmdHist = "";
   function getItem(arr, i) { return arr.slice(i, i + 1).pop(); }
   var ths = new Array(
     { n: "ブルー", bg: "radial-gradient(circle,#081226,#000005 75%,#000)", c: "80,160,255" },
     { n: "エメラルド", bg: "radial-gradient(circle,#06241c,#000504 75%,#000)", c: "60,230,170" },
     { n: "クリムゾン", bg: "radial-gradient(circle,#260812,#050002 75%,#000)", c: "255,80,120" }
   );
-  var svs = new Array(
-    { ic: "🟦", nm: "PS2 システム", inf: "128KB / 本体設定" },
-    { ic: "🏎️", nm: "GT3 A-spec", inf: "420KB / 全ゴールド達成" },
-    { ic: "⚔️", nm: "FFX データ", inf: "310KB / 68時間42分" },
-    { ic: "💿", nm: "PS2 ディスク", inf: "4.7GB / DVD-ROM" },
-    { ic: "🎵", nm: "音楽CD", inf: "12曲 / CD-DA" },
-    { ic: "❓", nm: "謎のブロック", inf: "999KB / 正体不明" }
-  );
+  function initSaves() {
+    return new Array(
+      { ic: "🟦", nm: "PS2 システム", inf: "128KB / 本体設定", type: "sys" },
+      { ic: "🏎️", nm: "GT3 A-spec", inf: "420KB / 全ゴールド達成", type: "game" },
+      { ic: "⚔️", nm: "FFX データ", inf: "310KB / 68時間42分", type: "game" },
+      { ic: "💿", nm: "PS2 ディスク", inf: "4.7GB / DVD-ROM", type: "disc" },
+      { ic: "🎵", nm: "音楽CD", inf: "12曲 / CD-DA（再生可）", type: "cd" },
+      { ic: "❓", nm: "謎のブロック", inf: "999KB / 正体不明", type: "game" }
+    );
+  }
+  var svs = initSaves();
   function tone(f1, f2, d, v, dl) {
     try {
       var A = window.AudioContext || window.webkitAudioContext;
@@ -111,8 +119,19 @@
   }
   document.getElementById('boot').onclick = function() {
     if (st) return; st = true; var b = this; b.style.opacity = '0'; b.style.pointerEvents = 'none';
-    setTimeout(function() { b.style.display = 'none'; }, 800);
-    document.getElementById('ui').classList.add('on'); bootSnd();
+    setTimeout(function() { b.style.display = 'none'; }, 700);
+    bootSnd();
+    var tb = document.getElementById('tower-boot'), twBox = document.getElementById('tw-box');
+    clr(twBox);
+    new Array(45, 80, 115, 65, 95, 125, 55, 90).forEach(function(hVal) {
+      var col = mk('div', 'tw'); twBox.appendChild(col);
+      setTimeout(function() { col.style.height = hVal + 'px'; }, 100);
+    });
+    tb.style.display = 'flex'; tb.style.opacity = '1';
+    setTimeout(function() {
+      tb.style.opacity = '0';
+      setTimeout(function() { tb.style.display = 'none'; document.getElementById('ui').classList.add('on'); }, 700);
+    }, 2400);
   };
   function chgTh() {
     pushCmd("T");
@@ -136,14 +155,35 @@
     }
     setTimeout(function() { ds.style.opacity = '0'; setTimeout(function() { ds.style.display = 'none'; }, 700); }, 2800);
   }
+  function startCdPlayer(b) {
+    clr(b);
+    var trk = 1, playing = true;
+    var info = mk('div', '', 'CD-DA PLAYER / TRACK 01\n♪ PS2 Ambient Wave');
+    var barWrap = mk('div', ''); barWrap.style.cssText = 'width:100%;height:8px;background:#102548;border-radius:4px;margin:12px 0;overflow:hidden;';
+    var bar = mk('div', ''); bar.style.cssText = 'width:0%;height:100%;background:#66a3ff;transition:width 0.3s;';
+    barWrap.appendChild(bar);
+    var pBtn = mk('button', 'obtn', '⏸ 一時停止 / 再生');
+    var nBtn = mk('button', 'obtn', '⏭ 次のトラックへ');
+    b.appendChild(info); b.appendChild(barWrap); b.appendChild(pBtn); b.appendChild(nBtn);
+    var step = 0, notes = new Array(220, 277, 330, 440, 330, 277, 246, 330);
+    bgmTm = setInterval(function() {
+      if (!playing) return;
+      step++;
+      bar.style.width = ((step % 25) * 4) + '%';
+      var f = getItem(notes, (step + trk) % notes.length);
+      tone(f, f * 1.01, 0.6, 0.04, 0);
+    }, 450);
+    pBtn.onclick = function() { playing = !playing; tone(520, 680, 0.1, 0.06, 0); };
+    nBtn.onclick = function() { trk = (trk % 12) + 1; step = 0; info.textContent = 'CD-DA PLAYER / TRACK ' + ('0' + trk).slice(-2) + '\n♪ PS2 Ambient Wave'; tone(600, 900, 0.12, 0.08, 0); };
+  }
   function runGame(p) {
     clr(p); var bx = mk('div'); bx.id = 'tgame'; var sc = mk('div', '', 'スコア: 0'); var bt = mk('button', 'obtn', 'ブロックを落とす');
     p.appendChild(bx); p.appendChild(sc); p.appendChild(bt);
     var sk = new Array({ x: 65, w: 110 }), cx = 0, dr = 3, cw = 110, pt = 0, on = true;
     function dw() {
       clr(bx);
-      sk.slice(-9).forEach(function(b, i) { var d = mk('div', 'blk'); d.style.left = b.x + 'px'; d.style.width = b.w + 'px'; d.style.bottom = (i * 17) + 'px'; bx.appendChild(d); });
-      if (on) { var m = mk('div', 'blk'); m.style.left = cx + 'px'; m.style.width = cw + 'px'; m.style.bottom = (Math.min(sk.length, 9) * 17) + 'px'; bx.appendChild(m); }
+      sk.slice(-9).forEach(function(b, i) { var d = mk('div', 'blk'); d.style.left = b.x + 'px'; d.style.width = b.w + 'px'; d.style.bottom = (i * 16) + 'px'; bx.appendChild(d); });
+      if (on) { var m = mk('div', 'blk'); m.style.left = cx + 'px'; m.style.width = cw + 'px'; m.style.bottom = (Math.min(sk.length, 9) * 16) + 'px'; bx.appendChild(m); }
     }
     tm = setInterval(function() { if (!on) return; cx += dr; if (cx <= 0 || cx + cw >= 240) dr *= -1; dw(); }, 25);
     bt.onclick = function() {
@@ -155,7 +195,9 @@
     };
   }
   function openP() {
-    tone(660, 1100, 0.2, 0.1, 0); if (tm) { clearInterval(tm); tm = null; }
+    tone(660, 1100, 0.2, 0.1, 0);
+    if (tm) { clearInterval(tm); tm = null; }
+    if (bgmTm) { clearInterval(bgmTm); bgmTm = null; }
     if (idx === 4) { launchDisc(false); return; }
     var t = document.getElementById('pt'), b = document.getElementById('pb'); clr(b);
     if (idx === 0) {
@@ -172,14 +214,18 @@
         };
         gr.appendChild(it);
       });
-      var delBtn = mk('button', 'obtn', '選択データを削除（体験）');
-      delBtn.onclick = function() {
+      var actBtn = mk('button', 'obtn', '選択データを実行 / 削除');
+      actBtn.onclick = function() {
         var cur = getItem(svs, selCard);
-        if (cur.ic === '🟦') { dt.textContent = 'システムデータは削除できません'; tone(260, 180, 0.2, 0.1, 0); vib(); return; }
-        cur.ic = '⬜'; cur.nm = '空きブロック'; cur.inf = '0KB / 空き容量';
+        if (cur.type === 'cd') { t.textContent = 'CDプレイヤー'; startCdPlayer(b); return; }
+        if (cur.type === 'disc') { closeP(); launchDisc(false); return; }
+        if (cur.type === 'sys') { dt.textContent = 'システムデータは削除できません'; tone(260, 180, 0.2, 0.1, 0); vib(); return; }
+        cur.ic = '⬜'; cur.nm = '空きブロック'; cur.inf = '0KB / 空き容量'; cur.type = 'empty';
         openP(); tone(400, 220, 0.2, 0.08, 0);
       };
-      b.appendChild(gr); b.appendChild(dt); b.appendChild(delBtn);
+      var rstBtn = mk('button', 'obtn', '削除データをすべて復元');
+      rstBtn.onclick = function() { svs = initSaves(); openP(); tone(520, 920, 0.2, 0.08, 0); };
+      b.appendChild(gr); b.appendChild(dt); b.appendChild(actBtn); b.appendChild(rstBtn);
     } else if (idx === 1) {
       t.textContent = 'システム設定';
       var tl = mk('div', '', 'テーマ：' + (secretMode ? 'GOLD DEBUG' : getItem(ths, ti).n)); tl.id = 'tn';
@@ -193,10 +239,23 @@
       var errBtn = mk('button', 'obtn', 'ディスク読込エラー再現（レッドスクリーン）');
       errBtn.onclick = function() { closeP(); launchDisc(true); };
       b.appendChild(errBtn);
-    } else { t.textContent = 'PS2 タワースタック'; runGame(b); }
+    } else if (idx === 3) {
+      t.textContent = 'PS2 タワースタック'; runGame(b);
+    } else if (idx === 5) {
+      t.textContent = 'マイリンク / メモ';
+      b.appendChild(mk('div', '', 'PS2風カスタムランチャー\nよく使うサイトへアクセスできます'));
+      var l1 = mk('a', 'obtn', 'Google 検索を開く'); l1.href = 'https://google.com'; l1.target = '_blank';
+      var l2 = mk('a', 'obtn', 'YouTube を開く'); l2.href = 'https://youtube.com'; l2.target = '_blank';
+      b.appendChild(l1); b.appendChild(l2);
+    }
     document.getElementById('sub').classList.add('open');
   }
-  function closeP() { if (tm) { clearInterval(tm); tm = null; } var p = document.getElementById('sub'); if (p.classList.contains('open')) { tone(480, 280, 0.18, 0.08, 0); p.classList.remove('open'); } }
+  function closeP() {
+    if (tm) { clearInterval(tm); tm = null; }
+    if (bgmTm) { clearInterval(bgmTm); bgmTm = null; }
+    var p = document.getElementById('sub');
+    if (p.classList.contains('open')) { tone(480, 280, 0.18, 0.08, 0); p.classList.remove('open'); }
+  }
 
   var its = document.querySelectorAll('.item');
   function moveMenu(nextIdx) {
