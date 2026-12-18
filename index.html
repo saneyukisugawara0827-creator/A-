@@ -52,16 +52,19 @@
 <div id="sub"><div class="box" id="box"><div class="ptitle" id="pt"></div><div class="pbody" id="pb"></div><div class="gbtn" id="cl" style="justify-content:center;"><span class="ic" style="border:1.5px solid #6bf;color:#6bf;">×</span> 閉じる</div></div></div>
 <script>
   var ac = null, st = false, idx = 0, ti = 0, tm = null;
-  var ths = [
+  var ths = new Array(
     { n: "ブルー", bg: "radial-gradient(circle,#081226,#000005 75%,#000)", c: "80,160,255" },
     { n: "エメラルド", bg: "radial-gradient(circle,#06241c,#000504 75%,#000)", c: "60,230,170" },
     { n: "クリムゾン", bg: "radial-gradient(circle,#260812,#050002 75%,#000)", c: "255,80,120" }
-  ];
-  var svs = [
-    ["🟦","PS2 システム","128KB / 本体設定"], ["🏎️","GT3 A-spec","420KB / 全ゴールド達成"],
-    ["⚔️","FFX データ","310KB / 68時間42分"], ["💿","PS2 ディスク","4.7GB / DVD-ROM"],
-    ["🎵","音楽CD","12曲 / CD-DA"], ["❓","謎のブロック","999KB / 正体不明"]
-  ];
+  );
+  var svs = new Array(
+    { ic: "🟦", nm: "PS2 システム", inf: "128KB / 本体設定" },
+    { ic: "🏎️", nm: "GT3 A-spec", inf: "420KB / 全ゴールド達成" },
+    { ic: "⚔️", nm: "FFX データ", inf: "310KB / 68時間42分" },
+    { ic: "💿", nm: "PS2 ディスク", inf: "4.7GB / DVD-ROM" },
+    { ic: "🎵", nm: "音楽CD", inf: "12曲 / CD-DA" },
+    { ic: "❓", nm: "謎のブロック", inf: "999KB / 正体不明" }
+  );
   function tone(f1, f2, d, v, dl) {
     try {
       var A = window.AudioContext || window.webkitAudioContext;
@@ -73,31 +76,24 @@
     } catch (e) {}
   }
   function bootSnd() {
-    var fList =;
-    for (var i = 0; i < fList.length; i++) { tone(fList[i] * 0.96, fList[i], 2.8, 0.05, i * 0.08); }
+    var fList = new Array(110, 165, 220, 277, 330, 440);
+    fList.forEach(function(f, i) { tone(f * 0.96, f, 2.8, 0.05, i * 0.08); });
   }
   function mk(t, c, s) { var e = document.createElement(t); if (c) e.className = c; if (s) e.textContent = s; return e; }
   function clr(e) { while (e.firstChild) e.removeChild(e.firstChild); }
-  function bootSnd() {
-    var fList =;
-    for (var i = 0; i < fList.length; i++) { tone(fList[i] * 0.96, fList[i], 2.8, 0.05, i * 0.08); }
-  }
-
   document.getElementById('boot').onclick = function() {
     if (st) return; st = true; var b = this; b.style.opacity = '0'; b.style.pointerEvents = 'none';
     setTimeout(function() { b.style.display = 'none'; }, 800);
     document.getElementById('ui').classList.add('on'); bootSnd();
   };
-
   function chgTh() {
-    ti = (ti + 1) % ths.length; document.body.style.background = ths[ti].bg; tone(600, 950, 0.15, 0.08, 0);
-    var l = document.getElementById('tn'); if (l) l.textContent = 'テーマ：' + ths[ti].n;
+    ti = (ti + 1) % ths.length; document.body.style.background = ths.at(ti).bg; tone(600, 950, 0.15, 0.08, 0);
+    var l = document.getElementById('tn'); if (l) l.textContent = 'テーマ：' + ths.at(ti).n;
   }
-
   function runGame(p) {
     clr(p); var bx = mk('div'); bx.id = 'tgame'; var sc = mk('div', '', 'スコア: 0'); var bt = mk('button', 'obtn', 'ブロックを落とす');
     p.appendChild(bx); p.appendChild(sc); p.appendChild(bt);
-    var sk = [{ x: 65, w: 110 }], cx = 0, dr = 3, cw = 110, pt = 0, on = true;
+    var sk = new Array({ x: 65, w: 110 }), cx = 0, dr = 3, cw = 110, pt = 0, on = true;
     function dw() {
       clr(bx);
       sk.slice(-9).forEach(function(b, i) { var d = mk('div', 'blk'); d.style.left = b.x + 'px'; d.style.width = b.w + 'px'; d.style.bottom = (i * 18) + 'px'; bx.appendChild(d); });
@@ -106,29 +102,28 @@
     tm = setInterval(function() { if (!on) return; cx += dr; if (cx <= 0 || cx + cw >= 240) dr *= -1; dw(); }, 25);
     bt.onclick = function() {
       if (!on) { clearInterval(tm); runGame(p); return; }
-      var tp = sk[sk.length - 1], l = Math.max(cx, tp.x), r = Math.min(cx + cw, tp.x + tp.w), ov = r - l;
+      var tp = sk.at(-1), l = Math.max(cx, tp.x), r = Math.min(cx + cw, tp.x + tp.w), ov = r - l;
       if (ov <= 4) { on = false; tone(300, 120, 0.3, 0.1, 0); sc.textContent = 'GAME OVER! スコア: ' + pt; bt.textContent = 'もう一度遊ぶ'; }
       else { pt++; cw = ov; sk.push({ x: l, w: ov }); tone(500 + pt * 40, 800 + pt * 40, 0.12, 0.08, 0); sc.textContent = 'スコア: ' + pt; }
       dw();
     };
   }
-
   function openP() {
     tone(660, 1100, 0.2, 0.1, 0); if (tm) { clearInterval(tm); tm = null; }
     var t = document.getElementById('pt'), b = document.getElementById('pb'); clr(b);
     if (idx === 0) {
       t.textContent = 'ブラウザ'; b.appendChild(mk('div', '', 'メモリーカード (PS2) / 8MB'));
-      var gr = mk('div', 'grid'), dt = mk('div', '', svs[0][1] + '\n' + svs[0][2]); dt.style.color = '#9cc4ff';
+      var gr = mk('div', 'grid'), dt = mk('div', '', svs.at(0).nm + '\n' + svs.at(0).inf); dt.style.color = '#9cc4ff';
       svs.forEach(function(f, i) {
         var it = mk('div', 'card' + (i === 0 ? ' sel' : ''));
-        var ic = mk('div', '', f[0]); ic.style.fontSize = '1.5rem'; it.appendChild(ic); it.appendChild(mk('div', '', f[1]));
-        it.onclick = function() { tone(580, 880, 0.1, 0.08, 0); gr.querySelectorAll('.card').forEach(function(m) { m.classList.remove('sel'); }); it.classList.add('sel'); dt.textContent = f[1] + '\n' + f[2]; };
+        var ic = mk('div', '', f.ic); ic.style.fontSize = '1.5rem'; it.appendChild(ic); it.appendChild(mk('div', '', f.nm));
+        it.onclick = function() { tone(580, 880, 0.1, 0.08, 0); gr.querySelectorAll('.card').forEach(function(m) { m.classList.remove('sel'); }); it.classList.add('sel'); dt.textContent = f.nm + '\n' + f.inf; };
         gr.appendChild(it);
       });
       b.appendChild(gr); b.appendChild(dt);
     } else if (idx === 1) {
       t.textContent = 'システム設定';
-      var tl = mk('div', '', 'テーマ：' + ths[ti].n); tl.id = 'tn';
+      var tl = mk('div', '', 'テーマ：' + ths.at(ti).n); tl.id = 'tn';
       var b1 = mk('button', 'obtn', '背景カラー切り替え'); b1.onclick = chgTh;
       var b2 = mk('button', 'obtn', '起動サウンド再生'); b2.onclick = bootSnd;
       b.appendChild(tl); b.appendChild(b1); b.appendChild(b2);
@@ -160,20 +155,29 @@
   function rsz() { w = cv.width = window.innerWidth; h = cv.height = window.innerHeight; }
   window.onresize = rsz; rsz();
 
-  var pts = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
-  var edg = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  var pts = new Array(
+    {x:-1,y:-1,z:-1},{x:1,y:-1,z:-1},{x:1,y:1,z:-1},{x:-1,y:1,z:-1},
+    {x:-1,y:-1,z:1},{x:1,y:-1,z:1},{x:1,y:1,z:1},{x:-1,y:1,z:1}
+  );
+  var edg = new Array(
+    {a:0,b:1},{a:1,b:2},{a:2,b:3},{a:3,b:0},{a:4,b:5},{a:5,b:6},
+    {a:6,b:7},{a:7,b:4},{a:0,b:4},{a:1,b:5},{a:2,b:6},{a:3,b:7}
+  );
 
   (function loop() {
     ctx.fillStyle = 'rgba(2,6,16,0.25)'; ctx.fillRect(0, 0, w, h); tmA += 0.018;
-    var rgb = ths[ti].c, cx = w * 0.68, cy = h * 0.44;
+    var rgb = ths.at(ti).c, cx = w * 0.68, cy = h * 0.44;
     var pr = pts.map(function(p) {
-      var x = p[0], y = p[1], z = p[2], ry = tmA * 0.7, rx = tmA * 0.5;
-      var x1 = x * Math.cos(ry) - z * Math.sin(ry), z1 = x * Math.sin(ry) + z * Math.cos(ry);
-      var y2 = y * Math.cos(rx) - z1 * Math.sin(rx), z2 = y * Math.sin(rx) + z1 * Math.cos(rx);
-      var s = 42 / (z2 + 3.5); return [cx + x1 * s * 2.2, cy + y2 * s * 2.2];
+      var ry = tmA * 0.7, rx = tmA * 0.5;
+      var x1 = p.x * Math.cos(ry) - p.z * Math.sin(ry), z1 = p.x * Math.sin(ry) + p.z * Math.cos(ry);
+      var y2 = p.y * Math.cos(rx) - z1 * Math.sin(rx), z2 = p.y * Math.sin(rx) + z1 * Math.cos(rx);
+      var s = 42 / (z2 + 3.5); return { x: cx + x1 * s * 2.2, y: cy + y2 * s * 2.2 };
     });
     ctx.strokeStyle = 'rgba(' + rgb + ',0.45)'; ctx.lineWidth = 1.5;
-    edg.forEach(function(e) { var a = pr[e[0]], b = pr[e[1]]; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); });
+    edg.forEach(function(e) {
+      var p1 = pr.at(e.a), p2 = pr.at(e.b);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+    });
     var ox = Math.min(w, h) * 0.24, oy = Math.min(w, h) * 0.15;
     for (var i = 0; i < 7; i++) {
       var a = (Math.PI * 2 / 7) * i + tmA, x = cx + Math.cos(a) * ox + Math.sin(tmA * 0.7 + i) * 14, y = cy + Math.sin(a) * oy + Math.cos(tmA * 0.5 + i) * 10, s = 0.75 + Math.sin(a) * 0.35;
