@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>PS2 System</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: radial-gradient(circle at center, #081226 0%, #000005 75%, #000 100%); color: #e0e8ff; font-family: -apple-system, sans-serif; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  #ui { position: relative; z-index: 2; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 36px 22px; opacity: 0; transition: opacity 0.8s; }
+  #ui.on { opacity: 1; }
+  .top { display: flex; justify-content: space-between; font-size: 0.85rem; color: #9bb5e8; }
+  .menu { margin: auto 0 auto 5%; display: flex; flex-direction: column; gap: 18px; }
+  .item { font-size: 1.5rem; font-weight: 300; letter-spacing: 0.08em; color: #7c93bd; padding: 8px 12px 8px 22px; position: relative; transition: 0.2s; }
+  .item.act { color: #fff; font-size: 1.75rem; text-shadow: 0 0 12px #66a3ff, 0 0 24px #3377ff; transform: translateX(10px); }
+  .item.act::before { content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #fff; }
+  #sub { position: fixed; inset: 0; background: rgba(2, 6, 18, 0.92); z-index: 20; display: none; justify-content: center; align-items: center; padding: 20px; text-align: center; }
+  #sub.open { display: flex; }
+  .box { border: 1px solid rgba(110,170,255,0.45); background: linear-gradient(180deg, rgba(16,36,78,0.92), rgba(5,12,30,0.98)); padding: 20px 16px; max-width: 360px; width: 100%; border-radius: 8px; }
+  .ptitle { font-size: 1.2rem; color: #a8ccff; margin-bottom: 12px; border-bottom: 1px solid rgba(110,170,255,0.3); padding-bottom: 8px; }
+  .pbody { font-size: 0.9rem; line-height: 1.7; margin-bottom: 16px; white-space: pre-line; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+  .card { background: rgba(30,70,150,0.35); border: 1px solid rgba(120,180,255,0.4); border-radius: 6px; padding: 8px 4px; font-size: 0.72rem; }
+  .card.sel { border-color: #fff; background: rgba(60,130,255,0.55); box-shadow: 0 0 10px #4da6ff; }
+  .obtn { display: block; width: 100%; background: rgba(25,60,130,0.6); border: 1px solid rgba(110,170,255,0.4); color: #fff; padding: 10px; margin: 8px 0; border-radius: 4px; font-size: 0.9rem; }
+  .guide { display: flex; justify-content: center; gap: 22px; font-size: 0.95rem; color: #b8cefa; }
+  .gbtn { display: flex; align-items: center; gap: 6px; padding: 10px; }
+  .ic { display: inline-flex; justify-content: center; align-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 0.75rem; font-weight: bold; }
+  #boot { position: fixed; inset: 0; background: #000; z-index: 50; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.8s; }
+  #tgame { background: #020814; border: 1px solid #4da6ff; width: 240px; height: 180px; margin: 0 auto 8px; position: relative; overflow: hidden; }
+  .blk { position: absolute; height: 16px; background: linear-gradient(90deg, #2266dd, #88ccff); }
+</style>
+</head>
+<body>
+<div id="boot"><div style="font-size:1.6rem;font-weight:bold;letter-spacing:0.25em;text-shadow:0 0 20px #3385ff;margin-bottom:14px;">PlayStation®2</div><div style="font-size:1.1rem;letter-spacing:0.18em;color:#8cb8ff;">TAP TO POWER ON</div></div>
+<canvas id="cv"></canvas>
+<div id="ui">
+  <div class="top"><span>PlayStation®2</span><span id="clk"></span></div>
+  <div class="menu">
+    <div class="item act" data-i="0">ブラウザ</div>
+    <div class="item" data-i="1">システム設定</div>
+    <div class="item" data-i="2">バージョン情報</div>
+    <div class="item" data-i="3">タワースタック</div>
+  </div>
+  <div class="guide">
+    <div class="gbtn" id="ok"><span class="ic" style="border:1.5px solid #f68;color:#f68;">○</span> 決定</div>
+    <div class="gbtn" id="no"><span class="ic" style="border:1.5px solid #6bf;color:#6bf;">×</span> 戻る</div>
+    <div class="gbtn" id="th"><span class="ic" style="border:1.5px solid #5d9;color:#5d9;">△</span> テーマ</div>
+  </div>
+</div>
+<div id="sub"><div class="box" id="box"><div class="ptitle" id="pt"></div><div class="pbody" id="pb"></div><div class="gbtn" id="cl" style="justify-content:center;"><span class="ic" style="border:1.5px solid #6bf;color:#6bf;">×</span> 閉じる</div></div></div>
+<script>
+  var ac = null, st = false, idx = 0, ti = 0, tm = null;
+  var ths = [
+    { n: "ブルー", bg: "radial-gradient(circle,#081226,#000005 75%,#000)", c: "80,160,255" },
+    { n: "エメラルド", bg: "radial-gradient(circle,#06241c,#000504 75%,#000)", c: "60,230,170" },
+    { n: "クリムゾン", bg: "radial-gradient(circle,#260812,#050002 75%,#000)", c: "255,80,120" }
+  ];
+  var svs = [
+    ["🟦","PS2 システム","128KB / 本体設定"], ["🏎️","GT3 A-spec","420KB / 全ゴールド達成"],
+    ["⚔️","FFX データ","310KB / 68時間42分"], ["💿","PS2 ディスク","4.7GB / DVD-ROM"],
+    ["🎵","音楽CD","12曲 / CD-DA"], ["❓","謎のブロック","999KB / 正体不明"]
+  ];
+  function tone(f1, f2, d, v, dl) {
+    try {
+      var A = window.AudioContext || window.webkitAudioContext;
+      if (!A) return; if (!ac) ac = new A(); if (ac.state === 'suspended') ac.resume();
+      var t = ac.currentTime + (dl || 0), o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d);
+      g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(v, t + d * 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.05);
+    } catch (e) {}
+  }
+  function bootSnd() {
+    var fList =;
+    for (var i = 0; i < fList.length; i++) { tone(fList[i] * 0.96, fList[i], 2.8, 0.05, i * 0.08); }
+  }
+  function mk(t, c, s) { var e = document.createElement(t); if (c) e.className = c; if (s) e.textContent = s; return e; }
+  function clr(e) { while (e.firstChild) e.removeChild(e.firstChild); }
+  function bootSnd() {
+    var fList =;
+    for (var i = 0; i < fList.length; i++) { tone(fList[i] * 0.96, fList[i], 2.8, 0.05, i * 0.08); }
+  }
+
+  document.getElementById('boot').onclick = function() {
+    if (st) return; st = true; var b = this; b.style.opacity = '0'; b.style.pointerEvents = 'none';
+    setTimeout(function() { b.style.display = 'none'; }, 800);
+    document.getElementById('ui').classList.add('on'); bootSnd();
+  };
+
+  function chgTh() {
+    ti = (ti + 1) % ths.length; document.body.style.background = ths[ti].bg; tone(600, 950, 0.15, 0.08, 0);
+    var l = document.getElementById('tn'); if (l) l.textContent = 'テーマ：' + ths[ti].n;
+  }
+
+  function runGame(p) {
+    clr(p); var bx = mk('div'); bx.id = 'tgame'; var sc = mk('div', '', 'スコア: 0'); var bt = mk('button', 'obtn', 'ブロックを落とす');
+    p.appendChild(bx); p.appendChild(sc); p.appendChild(bt);
+    var sk = [{ x: 65, w: 110 }], cx = 0, dr = 3, cw = 110, pt = 0, on = true;
+    function dw() {
+      clr(bx);
+      sk.slice(-9).forEach(function(b, i) { var d = mk('div', 'blk'); d.style.left = b.x + 'px'; d.style.width = b.w + 'px'; d.style.bottom = (i * 18) + 'px'; bx.appendChild(d); });
+      if (on) { var m = mk('div', 'blk'); m.style.left = cx + 'px'; m.style.width = cw + 'px'; m.style.bottom = (Math.min(sk.length, 9) * 18) + 'px'; bx.appendChild(m); }
+    }
+    tm = setInterval(function() { if (!on) return; cx += dr; if (cx <= 0 || cx + cw >= 240) dr *= -1; dw(); }, 25);
+    bt.onclick = function() {
+      if (!on) { clearInterval(tm); runGame(p); return; }
+      var tp = sk[sk.length - 1], l = Math.max(cx, tp.x), r = Math.min(cx + cw, tp.x + tp.w), ov = r - l;
+      if (ov <= 4) { on = false; tone(300, 120, 0.3, 0.1, 0); sc.textContent = 'GAME OVER! スコア: ' + pt; bt.textContent = 'もう一度遊ぶ'; }
+      else { pt++; cw = ov; sk.push({ x: l, w: ov }); tone(500 + pt * 40, 800 + pt * 40, 0.12, 0.08, 0); sc.textContent = 'スコア: ' + pt; }
+      dw();
+    };
+  }
+
+  function openP() {
+    tone(660, 1100, 0.2, 0.1, 0); if (tm) { clearInterval(tm); tm = null; }
+    var t = document.getElementById('pt'), b = document.getElementById('pb'); clr(b);
+    if (idx === 0) {
+      t.textContent = 'ブラウザ'; b.appendChild(mk('div', '', 'メモリーカード (PS2) / 8MB'));
+      var gr = mk('div', 'grid'), dt = mk('div', '', svs[0][1] + '\n' + svs[0][2]); dt.style.color = '#9cc4ff';
+      svs.forEach(function(f, i) {
+        var it = mk('div', 'card' + (i === 0 ? ' sel' : ''));
+        var ic = mk('div', '', f[0]); ic.style.fontSize = '1.5rem'; it.appendChild(ic); it.appendChild(mk('div', '', f[1]));
+        it.onclick = function() { tone(580, 880, 0.1, 0.08, 0); gr.querySelectorAll('.card').forEach(function(m) { m.classList.remove('sel'); }); it.classList.add('sel'); dt.textContent = f[1] + '\n' + f[2]; };
+        gr.appendChild(it);
+      });
+      b.appendChild(gr); b.appendChild(dt);
+    } else if (idx === 1) {
+      t.textContent = 'システム設定';
+      var tl = mk('div', '', 'テーマ：' + ths[ti].n); tl.id = 'tn';
+      var b1 = mk('button', 'obtn', '背景カラー切り替え'); b1.onclick = chgTh;
+      var b2 = mk('button', 'obtn', '起動サウンド再生'); b2.onclick = bootSnd;
+      b.appendChild(tl); b.appendChild(b1); b.appendChild(b2);
+    } else if (idx === 2) {
+      t.textContent = 'バージョン情報'; b.textContent = 'コンソール：SCPH-15000\nブラウザ：1.20\nCDプレイヤー：1.20\nドライバー：1.10';
+    } else { t.textContent = 'PS2 タワースタック'; runGame(b); }
+    document.getElementById('sub').classList.add('open');
+  }
+  function closeP() { if (tm) { clearInterval(tm); tm = null; } var p = document.getElementById('sub'); if (p.classList.contains('open')) { tone(480, 280, 0.18, 0.08, 0); p.classList.remove('open'); } }
+
+  var its = document.querySelectorAll('.item');
+  its.forEach(function(el) {
+    el.onclick = function() {
+      var n = Number(this.getAttribute('data-i'));
+      if (idx === n) { openP(); return; }
+      idx = n; its.forEach(function(m, i) { m.classList.toggle('act', i === idx); }); tone(520, 780, 0.1, 0.08, 0);
+    };
+  });
+  document.getElementById('ok').onclick = openP; document.getElementById('no').onclick = closeP;
+  document.getElementById('th').onclick = chgTh; document.getElementById('cl').onclick = closeP;
+  document.getElementById('sub').onclick = closeP; document.getElementById('box').onclick = function(e) { e.stopPropagation(); };
+
+  setInterval(function() {
+    var n = new Date(), p = function(v) { return ('0' + v).slice(-2); };
+    document.getElementById('clk').textContent = n.getFullYear() + '/' + p(n.getMonth() + 1) + '/' + p(n.getDate()) + ' ' + p(n.getHours()) + ':' + p(n.getMinutes()) + ':' + p(n.getSeconds());
+  }, 1000);
+
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d'), w, h, tmA = 0;
+  function rsz() { w = cv.width = window.innerWidth; h = cv.height = window.innerHeight; }
+  window.onresize = rsz; rsz();
+
+  var pts = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+  var edg = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+
+  (function loop() {
+    ctx.fillStyle = 'rgba(2,6,16,0.25)'; ctx.fillRect(0, 0, w, h); tmA += 0.018;
+    var rgb = ths[ti].c, cx = w * 0.68, cy = h * 0.44;
+    var pr = pts.map(function(p) {
+      var x = p[0], y = p[1], z = p[2], ry = tmA * 0.7, rx = tmA * 0.5;
+      var x1 = x * Math.cos(ry) - z * Math.sin(ry), z1 = x * Math.sin(ry) + z * Math.cos(ry);
+      var y2 = y * Math.cos(rx) - z1 * Math.sin(rx), z2 = y * Math.sin(rx) + z1 * Math.cos(rx);
+      var s = 42 / (z2 + 3.5); return [cx + x1 * s * 2.2, cy + y2 * s * 2.2];
+    });
+    ctx.strokeStyle = 'rgba(' + rgb + ',0.45)'; ctx.lineWidth = 1.5;
+    edg.forEach(function(e) { var a = pr[e[0]], b = pr[e[1]]; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); });
+    var ox = Math.min(w, h) * 0.24, oy = Math.min(w, h) * 0.15;
+    for (var i = 0; i < 7; i++) {
+      var a = (Math.PI * 2 / 7) * i + tmA, x = cx + Math.cos(a) * ox + Math.sin(tmA * 0.7 + i) * 14, y = cy + Math.sin(a) * oy + Math.cos(tmA * 0.5 + i) * 10, s = 0.75 + Math.sin(a) * 0.35;
+      var g = ctx.createRadialGradient(x, y, 1, x, y, 36 * s);
+      g.addColorStop(0, 'rgba(235,245,255,0.95)'); g.addColorStop(0.25, 'rgba(' + rgb + ',0.55)'); g.addColorStop(1, 'rgba(0,10,40,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 36 * s, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  })();
+</script>
+</body>
+</html>
