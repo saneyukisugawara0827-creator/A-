@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>PS2 System Pro</title>
+<title>PS2 System Secret</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
-  body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: radial-gradient(circle at center, #081226 0%, #000005 75%, #000 100%); color: #e0e8ff; font-family: -apple-system, sans-serif; overflow: hidden; }
+  body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: radial-gradient(circle at center, #081226 0%, #000005 75%, #000 100%); color: #e0e8ff; font-family: -apple-system, sans-serif; overflow: hidden; transition: background 0.8s; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
   #ui { position: relative; z-index: 2; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 32px 20px; opacity: 0; transition: opacity 0.8s; }
   #ui.on { opacity: 1; }
@@ -33,6 +33,7 @@
   #disc-scr { display: none; z-index: 60; }
   #tgame { background: #020814; border: 1px solid #4da6ff; width: 240px; height: 170px; margin: 0 auto 8px; position: relative; overflow: hidden; }
   .blk { position: absolute; height: 16px; background: linear-gradient(90deg, #2266dd, #88ccff); }
+  #secret-badge { display: none; color: #ffd700; font-weight: bold; text-shadow: 0 0 10px #ffaa00; }
   @keyframes shake { 0%,100%{transform:translate(0,0)} 25%{transform:translate(-5px,3px)} 50%{transform:translate(5px,-3px)} 75%{transform:translate(-3px,-4px)} }
   .shaking { animation: shake 0.25s; }
 </style>
@@ -42,7 +43,7 @@
 <div id="disc-scr"><div id="disc-logo" style="font-size:1.8rem;font-weight:bold;letter-spacing:0.2em;color:#fff;text-shadow:0 0 25px #4da6ff;">PlayStation®2</div><div id="disc-msg" style="margin-top:14px;font-size:0.9rem;color:#8cb8ff;"></div></div>
 <canvas id="cv"></canvas>
 <div id="ui">
-  <div class="top"><span>PlayStation®2</span><span id="clk"></span></div>
+  <div class="top"><span>PlayStation®2 <span id="secret-badge">[GOLD DEBUG]</span></span><span id="clk"></span></div>
   <div class="menu">
     <div class="item act" data-i="0">ブラウザ</div>
     <div class="item" data-i="1">システム設定</div>
@@ -61,7 +62,7 @@
 </div>
 <div id="sub"><div class="box" id="box"><div class="ptitle" id="pt"></div><div class="pbody" id="pb"></div><div class="gbtn" id="cl" style="justify-content:center;"><span class="ic" style="border:1.5px solid #6bf;color:#6bf;">×</span> 閉じる</div></div></div>
 <script>
-  var ac = null, st = false, idx = 0, ti = 0, tm = null, selCard = 0;
+  var ac = null, st = false, idx = 0, ti = 0, tm = null, selCard = 0, secretMode = false, cmdHist = "";
   function getItem(arr, i) { return arr.slice(i, i + 1).pop(); }
   var ths = new Array(
     { n: "ブルー", bg: "radial-gradient(circle,#081226,#000005 75%,#000)", c: "80,160,255" },
@@ -94,12 +95,28 @@
     u.classList.remove('shaking'); void u.offsetWidth; u.classList.add('shaking');
     try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {}
   }
+  function pushCmd(key) {
+    cmdHist = (cmdHist + key).slice(-7);
+    if (cmdHist === "UUDDTXO" && !secretMode) {
+      secretMode = true;
+      document.body.style.background = "radial-gradient(circle at center, #332400 0%, #0a0600 75%, #000 100%)";
+      document.getElementById('secret-badge').style.display = "inline";
+      new Array(440, 554, 659, 880, 1108).forEach(function(f, i) { tone(f * 0.9, f, 1.5, 0.08, i * 0.07); });
+      vib();
+      var t = document.getElementById('pt'), b = document.getElementById('pb'); clr(b);
+      t.textContent = "SECRET UNLOCKED!";
+      b.textContent = "隠しコマンド成功！\n「GOLD DEBUG MODE」が解放されました。\n\n・背景とオーブが黄金色に変化\n・クリスタルと光球が超高速回転\n・オーブの数が7個→14個に倍増";
+      document.getElementById('sub').classList.add('open');
+    }
+  }
   document.getElementById('boot').onclick = function() {
     if (st) return; st = true; var b = this; b.style.opacity = '0'; b.style.pointerEvents = 'none';
     setTimeout(function() { b.style.display = 'none'; }, 800);
     document.getElementById('ui').classList.add('on'); bootSnd();
   };
   function chgTh() {
+    pushCmd("T");
+    if (secretMode) { secretMode = false; document.getElementById('secret-badge').style.display = "none"; }
     ti = (ti + 1) % ths.length; var curTh = getItem(ths, ti);
     document.body.style.background = curTh.bg; tone(600, 950, 0.15, 0.08, 0);
     var l = document.getElementById('tn'); if (l) l.textContent = 'テーマ：' + curTh.n;
@@ -113,8 +130,8 @@
       ms.textContent = 'PlayStation® または PlayStation®2 規格の\nディスクをセットしてください。';
       tone(140, 65, 2.2, 0.12, 0); vib();
     } else {
-      ds.style.background = '#000'; lg.textContent = 'PlayStation®2'; lg.style.textShadow = '0 0 25px #4da6ff';
-      ms.textContent = 'ディスクを読み込んでいます...';
+      ds.style.background = '#000'; lg.textContent = 'PlayStation®2'; lg.style.textShadow = secretMode ? '0 0 25px #ffd700' : '0 0 25px #4da6ff';
+      ms.textContent = secretMode ? 'DEBUG DISC を高速起動しています...' : 'ディスクを読み込んでいます...';
       new Array(220, 330, 440, 660).forEach(function(f, i) { tone(f, f * 1.02, 1.6, 0.06, i * 0.12); });
     }
     setTimeout(function() { ds.style.opacity = '0'; setTimeout(function() { ds.style.display = 'none'; }, 700); }, 2800);
@@ -165,14 +182,14 @@
       b.appendChild(gr); b.appendChild(dt); b.appendChild(delBtn);
     } else if (idx === 1) {
       t.textContent = 'システム設定';
-      var tl = mk('div', '', 'テーマ：' + getItem(ths, ti).n); tl.id = 'tn';
+      var tl = mk('div', '', 'テーマ：' + (secretMode ? 'GOLD DEBUG' : getItem(ths, ti).n)); tl.id = 'tn';
       var b1 = mk('button', 'obtn', '背景カラー切り替え'); b1.onclick = chgTh;
       var b2 = mk('button', 'obtn', '起動サウンド再生'); b2.onclick = bootSnd;
       var b3 = mk('button', 'obtn', 'DUALSHOCK 2 振動テスト'); b3.onclick = function() { tone(120, 80, 0.25, 0.15, 0); vib(); };
       b.appendChild(tl); b.appendChild(b1); b.appendChild(b2); b.appendChild(b3);
     } else if (idx === 2) {
       t.textContent = 'バージョン情報';
-      b.textContent = 'コンソール：SCPH-15000\nブラウザ：1.20\nCDプレイヤー：1.20\nドライバー：1.10';
+      b.textContent = 'コンソール：' + (secretMode ? 'DTL-H15000 (DEV)' : 'SCPH-15000') + '\nブラウザ：1.20\nCDプレイヤー：1.20\nドライバー：1.10\n\n※ヒント：▲▲▼▼△×○ で何かが起きる…';
       var errBtn = mk('button', 'obtn', 'ディスク読込エラー再現（レッドスクリーン）');
       errBtn.onclick = function() { closeP(); launchDisc(true); };
       b.appendChild(errBtn);
@@ -196,11 +213,14 @@
       moveMenu(n);
     };
   });
-  document.getElementById('up').onclick = function() { moveMenu(idx - 1); };
-  document.getElementById('dn').onclick = function() { moveMenu(idx + 1); };
-  document.getElementById('ok').onclick = openP; document.getElementById('no').onclick = closeP;
-  document.getElementById('th').onclick = chgTh; document.getElementById('cl').onclick = closeP;
-  document.getElementById('sub').onclick = closeP; document.getElementById('box').onclick = function(e) { e.stopPropagation(); };
+  document.getElementById('up').onclick = function() { pushCmd("U"); moveMenu(idx - 1); };
+  document.getElementById('dn').onclick = function() { pushCmd("D"); moveMenu(idx + 1); };
+  document.getElementById('ok').onclick = function() { openP(); pushCmd("O"); };
+  document.getElementById('no').onclick = function() { closeP(); pushCmd("X"); };
+  document.getElementById('th').onclick = chgTh;
+  document.getElementById('cl').onclick = closeP;
+  document.getElementById('sub').onclick = closeP;
+  document.getElementById('box').onclick = function(e) { e.stopPropagation(); };
 
   setInterval(function() {
     var n = new Date(), p = function(v) { return ('0' + v).slice(-2); };
@@ -221,24 +241,26 @@
   );
 
   (function loop() {
-    ctx.fillStyle = 'rgba(2,6,16,0.25)'; ctx.fillRect(0, 0, w, h); tmA += 0.018;
-    var rgb = getItem(ths, ti).c, cx = w * 0.68, cy = h * 0.44;
+    ctx.fillStyle = 'rgba(2,6,16,0.25)'; ctx.fillRect(0, 0, w, h);
+    tmA += secretMode ? 0.045 : 0.018;
+    var rgb = secretMode ? "255,205,60" : getItem(ths, ti).c, cx = w * 0.68, cy = h * 0.44;
     var pr = pts.map(function(p) {
       var ry = tmA * 0.7, rx = tmA * 0.5;
       var x1 = p.x * Math.cos(ry) - p.z * Math.sin(ry), z1 = p.x * Math.sin(ry) + p.z * Math.cos(ry);
       var y2 = p.y * Math.cos(rx) - z1 * Math.sin(rx), z2 = p.y * Math.sin(rx) + z1 * Math.cos(rx);
       var s = 42 / (z2 + 3.5); return { x: cx + x1 * s * 2.2, y: cy + y2 * s * 2.2 };
     });
-    ctx.strokeStyle = 'rgba(' + rgb + ',0.45)'; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(' + rgb + ',0.5)'; ctx.lineWidth = secretMode ? 2.2 : 1.5;
     edg.forEach(function(e) {
       var p1 = getItem(pr, e.a), p2 = getItem(pr, e.b);
       ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
     });
+    var orbCount = secretMode ? 14 : 7;
     var ox = Math.min(w, h) * 0.24, oy = Math.min(w, h) * 0.15;
-    for (var i = 0; i < 7; i++) {
-      var a = (Math.PI * 2 / 7) * i + tmA, x = cx + Math.cos(a) * ox + Math.sin(tmA * 0.7 + i) * 14, y = cy + Math.sin(a) * oy + Math.cos(tmA * 0.5 + i) * 10, s = 0.75 + Math.sin(a) * 0.35;
+    for (var i = 0; i < orbCount; i++) {
+      var a = (Math.PI * 2 / orbCount) * i + tmA, x = cx + Math.cos(a) * ox + Math.sin(tmA * 0.7 + i) * 14, y = cy + Math.sin(a) * oy + Math.cos(tmA * 0.5 + i) * 10, s = 0.75 + Math.sin(a) * 0.35;
       var g = ctx.createRadialGradient(x, y, 1, x, y, 36 * s);
-      g.addColorStop(0, 'rgba(235,245,255,0.95)'); g.addColorStop(0.25, 'rgba(' + rgb + ',0.55)'); g.addColorStop(1, 'rgba(0,10,40,0)');
+      g.addColorStop(0, 'rgba(255,250,235,0.95)'); g.addColorStop(0.25, 'rgba(' + rgb + ',0.55)'); g.addColorStop(1, 'rgba(0,10,40,0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 36 * s, 0, Math.PI * 2); ctx.fill();
     }
     requestAnimationFrame(loop);
